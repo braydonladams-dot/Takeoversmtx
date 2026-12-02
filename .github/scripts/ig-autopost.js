@@ -128,8 +128,18 @@ function caption(l) {
 }
 
 async function admin(action, extra) {
-  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify({ type: 'admin', key: ADMIN_KEY, action, ...extra }) });
-  return JSON.parse(await r.text());
+  // Apps Script sometimes answers with a Google error page (busy / lock timeout): wait and try again
+  let last = '';
+  for (let i = 0; i < 4; i++) {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify({ type: 'admin', key: ADMIN_KEY, action, ...extra }) })
+      .catch((e) => ({ status: 0, text: async () => String(e) }));
+    last = await r.text();
+    try { return JSON.parse(last); } catch (e) {
+      log('backend answered ' + r.status + ' with non-JSON (try ' + (i + 1) + '): ' + last.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 200));
+    }
+    await new Promise((res) => setTimeout(res, 15000 * (i + 1)));
+  }
+  throw new Error('backend kept failing for ' + action);
 }
 async function ig(pathPart, params, method = 'POST') {
   const url = G + pathPart + (method === 'GET' ? '?' + new URLSearchParams({ ...params, access_token: IG_TOKEN }) : '');
