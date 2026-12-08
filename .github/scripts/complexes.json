@@ -30,6 +30,11 @@
     "slug": "cottages"
   },
   {
+    "key": "enclave",
+    "name": "The Enclave",
+    "slug": "enclave"
+  },
+  {
     "key": "foundry",
     "name": "The Foundry",
     "slug": "foundry"
