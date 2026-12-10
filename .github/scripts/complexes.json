@@ -25,6 +25,11 @@
     "slug": "cheatham-street-flats"
   },
   {
+    "key": "copperbeech",
+    "name": "Copper Beech",
+    "slug": "copper-beech"
+  },
+  {
     "key": "cottages",
     "name": "The Cottages",
     "slug": "cottages"
